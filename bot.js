@@ -136,7 +136,7 @@ m.on(Events.InteractionCreate, async interaction => {
     const command = cmdcollection.get(interaction.commandName);
     if (!command) return;
 
-    log(`${interaction.user.tag} in #${interaction.channel?.name ?? 'DM'} triggered /${interaction.commandName}.`);
+    log(`${interaction.user.tag} triggered /${interaction.commandName}.`);
 
     try {
       await command.execute(interaction);
@@ -199,4 +199,5 @@ m.on(Events.InteractionCreate, async interaction => {
         }
     }
   }
+
 });
