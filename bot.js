@@ -31,7 +31,7 @@ process.on('unhandledRejection', (reason, promise) => {
 
 let vpns = [];
 let vpnIndex = 0;
-const vpnPath = path.join(__maindir, "vpns.txt");
+const vpnPath = path.join(__maindir, "proxies.txt");
 if (fs.existsSync(vpnPath)) {
     vpns = fs.readFileSync(vpnPath, "utf-8").replace(/\r/g, "").split("\n").filter(l => l.trim() !== "");
 }
@@ -153,15 +153,25 @@ m.on(Events.InteractionCreate, async interaction => {
         const t = Number(tStr);
         const d = Number(dStr);
 
-        await interaction.deferUpdate();
+	const msgpath = path.join(__dirname, 'message.txt');
+        if (!fs.existsSync(msgpath)) {
+            return interaction.reply({ content: 'message.txt Read Error', flags: MessageFlags.Ephemeral });
+        }
+        const fileContent = fs.readFileSync(msgpath, 'utf-8');
+        try {
+            await interaction.reply({ 
+                content: fileContent, 
+                allowedMentions: { parse: ["everyone", "roles", "users"] } 
+            });
+        } catch (e) {
+            log(`[ERROR] Reply failed: ${e.message}`);
+            return;
+        }
 
-        const msgpath = path.join(__dirname, 'message.txt');
-        if (!fs.existsSync(msgpath)) return;
-        
-        const content = fs.readFileSync(msgpath, 'utf-8');
         const reply_data = { 
-    content, 
-    allowed_mentions: { parse: ["everyone", "roles", "users"]}};
+            content: fileContent, 
+            allowed_mentions: { parse: ["everyone", "roles", "users"] }
+        };
         
         const runTask = async () => {
             let sent = false;
